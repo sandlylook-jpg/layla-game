@@ -1,0 +1,95 @@
+# ⚡ LAYLA 部署快速参考卡
+
+## 🎯 4 步快速部署（5 分钟搞定）
+
+### ① 安装 Git
+```
+https://git-scm.com/download/win → 下载 → 安装 → 重启
+```
+
+### ② 创建 GitHub 仓库
+```
+https://github.com/new
+仓库名: layla-game
+选择: Public
+点击: Create repository
+```
+
+### ③ 上传文件
+```
+双击: C:\layla-game-repo\upload.bat
+输入: GitHub用户名 + 邮箱
+完成!
+```
+
+### ④ 配置 Pages
+```
+Settings → Pages → Deploy from a branch
+选择: main / (root) → Save
+等 1-2 分钟
+```
+
+---
+
+## 🎉 完成！你的网站在线！
+
+```
+https://你的用户名.github.io/layla-game/
+```
+
+---
+
+## 📋 项目文件位置
+
+```
+C:\layla-game-repo\
+├── index.html              (网页)
+├── *.png                   (图片)
+├── *.mp4                   (视频)
+├── upload.bat              ← 双击运行!
+└── 完整部署指南.md         (详细说明)
+```
+
+---
+
+## 🔧 如果手动上传
+
+```powershell
+cd C:\layla-game-repo
+git init
+git config user.name "你的用户名"
+git config user.email "你的邮箱@example.com"
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/你的用户名/layla-game.git
+git branch -M main
+git push -u origin main
+```
+
+---
+
+## 🆘 遇到问题？
+
+| 错误 | 解决 |
+|------|------|
+| Git 不是内部命令 | 重新安装 Git 并重启 |
+| Authentication failed | 创建 Personal Access Token |
+| Pages 还没有生效 | 等 1-5 分钟，刷新页面 |
+| 资源无法加载 | 检查文件是否已 push |
+
+---
+
+## 💡 后续修改
+
+```powershell
+cd C:\layla-game-repo
+# 修改文件...
+git add .
+git commit -m "描述修改"
+git push
+# 1-5 分钟后自动更新
+```
+
+---
+
+**祝你成功部署！🚀**

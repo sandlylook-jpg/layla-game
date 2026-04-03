@@ -1,0 +1,109 @@
+📋 LAYLA 游戏 GitHub Pages 部署清单
+
+====== ✅ 已完成的准备 ======
+
+✓ 项目文件夹创建
+  📁 C:\layla-game-repo\
+
+✓ 核心文件已复制
+  📄 index.html           (游戏主页面)
+  🎨 game1.png, game2.png, game3.png, game4.png
+  🖼️  guanyuyouxi.png, img1.png, img2.png, img3.png
+  🎬 666.mp4, xuanchuanshipin.mp4
+
+✓ 配置文件已创建
+  📄 README.md             (项目说明)
+  📄 .gitignore            (Git忽略规则)
+  📄 上传指南.txt          (详细步骤)
+  📄 upload.bat            (自动上传脚本)
+
+✓ 代码功能已验证
+  ✅ 多语言支持 (中/EN/عربي)
+  ✅ RTL语言适配
+  ✅ localStorage 语言记忆
+  ✅ 所有图片和视频资源可用
+
+====== 📝 接下来你需要做的 ======
+
+【第一步】确认 Git 已安装
+  Windows: https://git-scm.com/download/win
+  安装后重启 PowerShell
+
+【第二步】创建 GitHub 仓库
+  🌐 访问: https://github.com/new
+  📝 仓库名: layla-game
+  🔓 选择: Public
+  ✅ 点击: Create repository
+
+【第三步】上传文件（两种方式）
+
+  🚀 方式A - 自动脚本（推荐）
+     ① 打开 C:\layla-game-repo\upload.bat
+     ② 按提示输入 GitHub 用户名和邮箱
+     ③ 自动完成所有上传步骤
+
+  🛠️  方式B - 手动命令
+     打开 PowerShell，依次运行：
+     
+     cd C:\layla-game-repo
+     git init
+     git config user.name "你的用户名"
+     git config user.email "你的邮箱@example.com"
+     git add .
+     git commit -m "Initial commit"
+     git remote add origin https://github.com/你的用户名/layla-game.git
+     git branch -M main
+     git push -u origin main
+
+【第四步】配置 GitHub Pages
+  🌐 访问: https://github.com/你的用户名/layla-game
+  ⚙️  点击: Settings
+  📄 选择: Pages (左侧菜单)
+  🎯 Source: Deploy from a branch
+  🌳 Branch: main / (root)
+  ✅ 点击: Save
+
+【第五步】等待并测试
+  ⏳ 等待 1-2 分钟
+  🎉 访问你的网站: https://你的用户名.github.io/layla-game/
+
+====== 🆘 常见问题 ======
+
+❓ "git 不是内部命令"
+   💡 需要安装 Git，重启 PowerShell 后重试
+
+❓ "fatal: destination path already exists"
+   💡 删除 C:\layla-game-repo\.git 文件夹后重试
+
+❓ "access denied" 或 "authentication failed"
+   💡 需要生成 GitHub Personal Access Token:
+      https://github.com/settings/tokens/new
+      权限选择: repo, workflow
+      用 token 代替密码输入
+
+❓ Pages 页面没有更新
+   💡 等待 1-5 分钟，GitHub 需要时间构建
+   💡 检查 Settings > Pages 中的 "Build and deployment" 状态
+
+❓ 网页无法正确显示或图片/视频无法加载
+   💡 检查文件路径是否正确
+   💡 确认 index.html 中的资源引用路径
+
+====== 📞 需要帮助？ ======
+
+遇到问题时告诉我：
+• 确切的错误信息
+• 你的 GitHub 用户名
+• 你已经执行到第几步
+
+我可以帮你排查和修复！
+
+====== 🎉 完成后 ======
+
+分享你的网站链接：
+https://你的用户名.github.io/layla-game/
+
+用户可以直接点开看到你的 LAYLA 游戏网页！
+支持中/英/阿拉伯三种语言。
+
+祝你成功！🚀

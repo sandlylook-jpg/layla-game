@@ -1,0 +1,85 @@
+# 📤 上传到 GitHub 的完整指南
+
+所有文件已准备在：`C:\layla-game-repo`
+
+## ⚡ 最快上传方式（3步）
+
+### 步骤1️⃣ - 初始化 Git 仓库
+
+打开 PowerShell，运行：
+
+```powershell
+cd C:\layla-game-repo
+git init
+git config user.name "你的GitHub用户名"
+git config user.email "你的邮箱@example.com"
+```
+
+### 步骤2️⃣ - 添加所有文件
+
+```powershell
+git add .
+git commit -m "Initial commit: LAYLA game website"
+```
+
+### 步骤3️⃣ - 连接到 GitHub 并推送
+
+**先在 GitHub 创建仓库：**
+1. 访问 https://github.com/new
+2. 仓库名填：`layla-game`
+3. 选择 **Public**
+4. ✅ 点击 "Create repository"
+
+**然后运行（将你的用户名替换进去）：**
+
+```powershell
+git remote add origin https://github.com/你的用户名/layla-game.git
+git branch -M main
+git push -u origin main
+```
+
+## ✅ 配置 GitHub Pages
+
+推送完成后：
+
+1. 进入仓库：https://github.com/你的用户名/layla-game
+2. 点击 **Settings** （仓库设置）
+3. 左侧菜单选择 **Pages**
+4. **Source** 选择 **Deploy from a branch**
+5. 选择分支 **main** 和文件夹 **/(root)**
+6. ✅ 点击 **Save**
+
+GitHub 会自动配置，几秒钟后你会看到：
+```
+✅ Your site is live at: https://你的用户名.github.io/layla-game/
+```
+
+## 🎉 完成！
+
+现在你可以分享这个链接给任何人：
+```
+https://你的用户名.github.io/layla-game/
+```
+
+他们可以直接在浏览器中看到你的游戏网页！
+
+## 🔄 后续更新
+
+如果你想修改网页后重新上传：
+
+```powershell
+cd C:\layla-game-repo
+git add .
+git commit -m "描述你的更改"
+git push
+```
+
+GitHub Pages 会自动更新（通常需要几秒到几分钟）。
+
+---
+
+### 💡 如需帮助
+
+- Git 命令不清楚？直接告诉我
+- 仓库链接有问题？检查用户名是否正确
+- 网页显示不全？可能是文件路径问题，我来帮你修复

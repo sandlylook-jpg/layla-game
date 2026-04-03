@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAYLA | 超现实反战游戏</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Caveat:wght@400;700&family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===========================
+   DESIGN TOKENS - ANTI-WAR EARTH PALETTE
+=========================== */
+:root {
+  /* 阿拉伯文化融合的大地色系 */
+  --primary-desert:  #C4A373;    /* 沙漠金 - 主品牌色 */
+  --primary-terra:   #8B6F47;    /* 陶土棕 - 次品牌色 */
+  --accent-olive:    #556B47;    /* 橄榄绿 - 强调色 */
+  --accent-red:      #8B4141;    /* 深陶红 - 警告/强调色 */
+  --accent-blue:     #2C3E50;    /* 深蓝 - 副强调 */
+
+  /* 旧别名保持兼容 */
+  --gold:        #C4A373;
+  --gold-light:  #D4B896;
+  --gold-dim:    rgba(196,163,115,0.15);
+  --gold-glow:   rgba(196,163,115,0.35);
+
+  /* 背景色 - 从纯黑调至深棕灰 */
+  --bg-deep:     #1a1410;      /* 深棕灰 - 主背景 */
+  --bg-card:     #221a14;      /* 稍浅棕灰 - 卡片背景 */
+  --bg-section:  #16120d;      /* 最深 - 分区背景 */
+  --bg-accent:   #2f261c;      /* 强调背景 */
+
+  /* 文本色 - 沙漠米白系 */
+  --text-hi:     #F5EFE7;       /* 纯白米色 - 正文 */
+  --text-lo:     rgba(245,239,231,0.55);  /* 浅米色 - 辅助文本 */
+  --text-mid:    rgba(245,239,231,0.78);  /* 中米色 - 次要文本 */
+
+  /* 边框色 - 大地色调 */
+  --border:      rgba(196,163,115,0.12);
+  --border-hover:rgba(196,163,115,0.55);
+  --border-accent: rgba(85,107,71,0.25);
+
+  /* 组件样式 */
+  --radius-lg:   20px;
+  --radius-xl:   32px;
+
+  /* 字体系统 */
+  --font-title:  'Cinzel', serif;
+  --font-display:'Cinzel Decorative', 'Cinzel', serif;
+  --font-body:   'Inter', system-ui, sans-serif;
+  --font-serif:  'Cormorant Garamond', Georgia, serif;
+  --font-arabic: 'Noto Naskh Arabic', serif;
+
+  /* 动画缓动 */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 深色模式已为默认 */
+  color-scheme: dark;
+}
+
+/* ===========================
+   RESET & BASE
+=========================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-hi);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  line-height: 1.7;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+body.loaded { opacity: 1; }
+
+img, video { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+/* ===========================
+   CANVAS PARTICLES
+=========================== */
+#particles-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+}
+
+/* ===========================
+   NAV
+=========================== */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 28px 0;
+  transition: padding 0.4s var(--ease-smooth), background 0.4s;
+}
+.nav.scrolled {
+  padding: 14px 0;
+  background: rgba(3,3,10,0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+/* ===========================
+   NAV LOGO — 重设计
+=========================== */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  position: relative;
+}
+
+/* 左侧装饰符号 */
+.nav-logo::before {
+  content: '◈';
+  font-size: 0.9rem;
+  color: var(--gold);
+  opacity: 0.7;
+  animation: logo-pulse 3s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes logo-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 1; transform: scale(1.15); }
+}
+
+.nav-logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.nav-logo-main {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  letter-spacing: 0.4em;
+  text-shadow:
+    0 0 20px rgba(201,168,76,0.6),
+    0 0 50px rgba(201,168,76,0.25);
+  transition: text-shadow 0.4s, letter-spacing 0.4s;
+  padding-right: 0.4em; /* compensate letter-spacing */
+}
+
+.nav-logo-sub {
+  font-family: var(--font-body);
+  font-size: 0.52rem;
+  font-weight: 400;
+  color: rgba(201,168,76,0.55);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-top: 3px;
+  padding-right: 0.35em;
+}
+
+.nav-logo:hover .nav-logo-main {
+  letter-spacing: 0.45em;
+  text-shadow:
+    0 0 30px rgba(201,168,76,0.8),
+    0 0 70px rgba(201,168,76,0.35),
+    0 0 120px rgba(201,168,76,0.15);
+}
+
+/* 右侧装饰线 */
+.nav-logo-line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  opacity: 0.4;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+
+
+.nav-links {
+  display: flex;
+  gap: 48px;
+  list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--text-mid);
+  text-transform: uppercase;
+  position: relative;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.35s var(--ease-smooth);
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  padding: 10px 28px;
+  border: 1px solid var(--gold);
+  border-radius: 100px;
+  color: var(--gold) !important;
+  font-size: 0.85rem !important;
+  letter-spacing: 0.2em !important;
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s !important;
+}
+.nav-cta:hover {
+  background: var(--gold) !important;
+  color: var(--bg-deep) !important;
+  box-shadow: 0 0 30px var(--gold-glow) !important;
+}
+.nav-cta::after { display: none !important; }
+
+/* ===========================
+   LANGUAGE SWITCHER
+=========================== */
+.lang-switcher {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  background: rgba(196,163,115,0.08);
+  border-radius: 12px;
+  border: 1px solid rgba(196,163,115,0.2);
+  transition: all 0.3s var(--ease-smooth);
+}
+
+.lang-switcher:hover {
+  background: rgba(196,163,115,0.12);
+  border-color: rgba(196,163,115,0.4);
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-lo);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s var(--ease-smooth);
+  font-family: var(--font-body);
+}
+
+.lang-btn:hover {
+  background: rgba(196,163,115,0.15);
+  color: var(--gold);
+}
+
+.lang-btn.active {
+  background: var(--accent-olive);
+  color: white;
+  box-shadow: 0 0 12px rgba(85,107,71,0.3);
+}
+
+@media (max-width: 900px) {
+  .lang-switcher {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    justify-content: center;
+    gap: 12px;
+  }
+  .lang-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 0.85rem;
+  }
+}
+
+/* Mobile nav toggle */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px;
+}
+.nav-toggle span {
+  width: 24px; height: 1.5px;
+  background: var(--gold);
+  transition: all 0.3s;
+}
+
+/* ===========================
+   HERO
+=========================== */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  transform: scale(1.05);
+  animation: slow-zoom 20s ease-in-out infinite alternate;
+}
+@keyframes slow-zoom {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1.12); }
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(201,168,76,0.08) 0%, transparent 60%),
+    linear-gradient(to bottom, rgba(3,3,10,0.3) 0%, rgba(3,3,10,0.0) 30%, rgba(3,3,10,0.7) 80%, var(--bg-deep) 100%);
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fade-up 1s 0.3s forwards;
+}
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.hero-eyebrow::after { transform: scaleX(-1); }
+
+.hero-title {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-size: clamp(4.5rem, 17vw, 9.5rem);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  line-height: 0.95;
+  margin-bottom: 40px;
+  padding-right: 0.22em; /* compensate letter-spacing trailing space */
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fade-up 1.2s 0.5s var(--ease-smooth) forwards;
+
+  /* 金属渐变文字 */
+  background: linear-gradient(
+    160deg,
+    #fff8e1 0%,
+    #E8C97A 20%,
+    #C9A84C 40%,
+    #F0D68A 55%,
+    #9A7A2A 70%,
+    #E8C97A 85%,
+    #fff3c4 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: fade-up 1.2s 0.5s var(--ease-smooth) forwards,
+             gold-shimmer 6s 1.7s ease-in-out infinite;
+
+  /* 多层描边 + 发光 */
+  filter:
+    drop-shadow(0 0 30px rgba(201,168,76,0.55))
+    drop-shadow(0 0 80px rgba(201,168,76,0.2))
+    drop-shadow(0 6px 24px rgba(0,0,0,0.9));
+
+  /* 细节：描边效果通过paint-order实现 */
+  paint-order: stroke fill;
+}
+
+@keyframes gold-shimmer {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+/* Hero 音频控制 */
+.hero-audio-control {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-audio-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s var(--ease-smooth);
+  font-size: 1.2rem;
+}
+
+.hero-audio-btn:hover {
+  background: rgba(201,168,76,0.2);
+  border-color: rgba(201,168,76,0.6);
+  box-shadow: 0 0 20px rgba(201,168,76,0.3);
+}
+
+.hero-audio-btn.active {
+  background: var(--gold);
+  color: var(--bg-deep);
+}
+
+.hero-audio-label {
+  font-size: 0.7rem;
+  color: var(--text-lo);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0;
+  animation: fade-up 0.5s 1.5s forwards;
+}
+
+@media (max-width: 600px) {
+  .hero-audio-control {
+    bottom: 20px;
+    right: 20px;
+  }
+  .hero-audio-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+}
+
+#heroAudio {
+  display: none;
+}
+
+/* ===========================
+.hero-title-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fade-up 1s 0.8s forwards;
+}
+.hero-title-ornament::before,
+.hero-title-ornament::after {
+  content: '';
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.hero-title-ornament::after { transform: scaleX(-1); }
+.hero-title-ornament-diamond {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+
+
+.hero-tagline {
+  font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+  color: var(--text-hi);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fade-up 1s 0.9s forwards;
+}
+
+.hero-tagline-ar {
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: var(--accent-olive);
+  font-family: var(--font-arabic);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fade-up 1s 1s forwards;
+  direction: rtl;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fade-up 1s 1.5s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 40px;
+  background: var(--gold);
+  color: var(--bg-deep);
+  border-radius: 100px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  transition: all 0.3s var(--ease-smooth);
+  box-shadow: 0 0 30px rgba(201,168,76,0.3);
+  animation: pulse-ring 2.5s 2s infinite;
+}
+.btn-primary:hover {
+  background: var(--gold-light);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 60px rgba(201,168,76,0.5), 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.btn-primary.btn-secondary {
+  background: transparent;
+  color: var(--text-hi);
+  border: 1px solid rgba(201,168,76,0.4);
+  box-shadow: none;
+  animation: none;
+  font-weight: 400;
+  padding: 12px 32px;
+  font-size: 0.95rem;
+}
+.btn-primary.btn-secondary:hover {
+  background: rgba(201,168,76,0.08);
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(201,168,76,0.4), 0 0 30px rgba(201,168,76,0.3); }
+  70%  { box-shadow: 0 0 0 16px rgba(201,168,76,0), 0 0 30px rgba(201,168,76,0.3); }
+  100% { box-shadow: 0 0 0 0 rgba(201,168,76,0), 0 0 30px rgba(201,168,76,0.3); }
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 40px;
+  border: 1px solid rgba(201,168,76,0.4);
+  color: var(--text-hi);
+  border-radius: 100px;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  transition: all 0.3s var(--ease-smooth);
+}
+.btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: 0 0 30px rgba(201,168,76,0.15);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-lo);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fade-in 1s 2s forwards;
+}
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scroll-anim 2s 2.2s infinite;
+}
+@keyframes scroll-anim {
+  0%   { opacity: 1; transform: scaleY(1) translateY(0); }
+  100% { opacity: 0; transform: scaleY(0.5) translateY(24px); }
+}
+
+/* ===========================
+   SECTION COMMONS
+=========================== */
+section { position: relative; }
+
+.section-header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+.section-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  position: relative;
+  padding: 0 20px;
+}
+.section-label::before,
+.section-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 30px; height: 1px;
+  background: var(--gold);
+  opacity: 0.5;
+}
+.section-label::before { right: 100%; }
+.section-label::after  { left: 100%; }
+
+.section-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  color: var(--text-hi);
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+.section-title em {
+  color: var(--gold);
+  font-style: normal;
+}
+.section-desc {
+  font-size: 1.05rem;
+  color: var(--text-lo);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+/* ===========================
+   ABOUT SECTION
+=========================== */
+.about {
+  padding: 140px 0;
+  background: var(--bg-deep);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.about-text {}
+.about-text h3 {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  color: var(--gold);
+  margin-bottom: 24px;
+  letter-spacing: 0.05em;
+}
+.about-text p {
+  font-size: 1.1rem;
+  color: var(--text-mid);
+  line-height: 1.9;
+  margin-bottom: 16px;
+}
+.about-text p.en {
+  font-size: 0.9rem;
+  color: var(--text-lo);
+  font-style: italic;
+  margin-bottom: 32px;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.stat-item {
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--bg-card);
+  transition: background 0.3s;
+}
+.stat-item:hover { background: rgba(201,168,76,0.05); }
+.stat-num {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  color: var(--gold);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-lo);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.about-visual {
+  position: relative;
+}
+.about-img-wrap {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+.about-img-wrap img {
+  width: 100%;
+  transition: transform 0.8s var(--ease-smooth);
+}
+.about-img-wrap:hover img { transform: scale(1.04); }
+
+.about-img-frame {
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(201,168,76,0.2) 0%, transparent 50%, rgba(201,168,76,0.1) 100%);
+}
+.about-badge {
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  width: 110px; height: 110px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 50px rgba(201,168,76,0.4);
+  animation: spin-slow 12s linear infinite;
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.about-badge svg { width: 60px; }
+.about-badge-text {
+  position: absolute;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--bg-deep);
+  font-weight: 700;
+}
+
+/* ===========================
+   GRAFFITI / SKETCH ELEMENTS
+=========================== */
+.sketch-note {
+  font-family: 'Caveat', cursive;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: rgba(201,168,76,0.8);
+  transform: rotate(-8deg);
+  opacity: 0;
+  animation: fade-up 1s var(--ease-smooth) forwards;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.sketch-note.rotate-left {
+  transform: rotate(-12deg);
+}
+
+.sketch-note.rotate-right {
+  transform: rotate(8deg);
+}
+
+.sketch-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.sketch-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold);
+  opacity: 0.6;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: scaleXIn 0.6s var(--ease-smooth) 0.3s forwards;
+}
+
+@keyframes scaleXIn {
+  to { transform: scaleX(1); }
+}
+
+/* Gallery 概念图区的涂鸦标记 */
+.gallery-item-label {
+  position: relative;
+  z-index: 2;
+}
+
+.gallery-item:nth-child(1) .gallery-item-label,
+.gallery-item:nth-child(4) .gallery-item-label {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* 故事卡片标签手写风格 */
+.story-card-tag {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 0.7rem;
+  color: var(--text-lo);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.story-card:hover .story-card-tag {
+  border-color: rgba(201,168,76,0.4);
+  color: var(--gold);
+}
+
+.story-card:nth-child(1) .story-card-tag,
+.story-card:nth-child(3) .story-card-tag {
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  color: var(--gold);
+  transform: rotate(-3deg);
+}
+
+/* =========================== SECTION
+=========================== */
+.gallery {
+  padding: 140px 0;
+  background: var(--bg-section);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 280px 280px;
+  gap: 16px;
+}
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.gallery-item:first-child {
+  grid-row: 1 / 3;
+}
+.gallery-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-smooth), filter 0.7s;
+  filter: brightness(0.8) saturate(0.9);
+}
+.gallery-item:hover img {
+  transform: scale(1.07);
+  filter: brightness(1) saturate(1.1);
+}
+.gallery-item-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(3,3,10,0.7) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+}
+.gallery-item:hover .gallery-item-overlay { opacity: 1; }
+.gallery-item-label {
+  font-size: 0.8rem;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.gallery-border {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  transition: border-color 0.4s;
+  pointer-events: none;
+}
+.gallery-item:hover .gallery-border { border-color: rgba(201,168,76,0.4); }
+
+/* ===========================
+   LAYLA DIARY INTERACTION
+=========================== */
+.layla-diary-trigger {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 24px;
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 8px;
+  background: rgba(201,168,76,0.04);
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+  font-size: 0.9rem;
+  color: var(--text-mid);
+  letter-spacing: 0.05em;
+  position: relative;
+  overflow: hidden;
+}
+
+.layla-diary-trigger::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: rgba(201,168,76,0.1);
+  transition: left 0.3s var(--ease-smooth);
+}
+
+.layla-diary-trigger:hover {
+  border-color: rgba(201,168,76,0.6);
+  background: rgba(201,168,76,0.08);
+  color: var(--gold);
+  transform: translateX(4px);
+}
+
+.layla-diary-trigger:hover::before {
+  left: 0;
+}
+
+.layla-diary-trigger span {
+  position: relative;
+  z-index: 1;
+}
+
+/* 日记弹窗 */
+.diary-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.3s var(--ease-smooth);
+}
+
+.diary-modal.open {
+  display: flex;
+}
+
+.diary-modal-content {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-xl);
+  padding: 48px 56px;
+  max-width: 600px;
+  width: 90%;
+  animation: slideUp 0.4s var(--ease-smooth);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 80px rgba(201,168,76,0.15);
+}
+
+.diary-modal-close {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-lo);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.3s;
+}
+
+.diary-modal-close:hover {
+  color: var(--gold);
+}
+
+.diary-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  color: var(--text-hi);
+  margin-bottom: 24px;
+  letter-spacing: 0.03em;
+}
+
+.diary-entry {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--text-mid);
+  line-height: 2;
+  font-style: italic;
+  margin-bottom: 32px;
+  letter-spacing: 0.02em;
+  border-left: 3px solid var(--gold);
+  padding-left: 20px;
+}
+
+.diary-signature {
+  font-size: 0.95rem;
+  color: var(--gold);
+  text-align: right;
+  letter-spacing: 0.1em;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ===========================
+=========================== */
+.trailer {
+  padding: 140px 0;
+  background: var(--bg-deep);
+  overflow: hidden;
+}
+.trailer-wrap {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 40px 100px rgba(0,0,0,0.7),
+    0 0 80px rgba(201,168,76,0.07);
+}
+.trailer-wrap video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+}
+.trailer-glow {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(ellipse at center, rgba(201,168,76,0.1) 0%, transparent 60%);
+  pointer-events: none;
+  animation: trailer-breathe 4s ease-in-out infinite;
+}
+@keyframes trailer-breathe {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+
+/* ===========================
+   STORY / THREE REALITIES — 时间线重设计
+=========================== */
+.story {
+  padding: 140px 0;
+  background: var(--bg-section);
+}
+
+.story-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* 时间线竖线 */
+.story-cards::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  opacity: 0.4;
+  transform: translateX(-50%);
+}
+
+.story-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-smooth), border-color 0.5s, box-shadow 0.5s;
+  cursor: default;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-bottom: 40px;
+}
+
+/* 奇偶排列 */
+.story-card:nth-child(2n) {
+  direction: rtl;
+}
+.story-card:nth-child(2n) > * {
+  direction: ltr;
+}
+
+/* 时间线节点圆点 */
+.story-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: var(--bg-section);
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  z-index: 10;
+  box-shadow: 0 0 20px rgba(201,168,76,0.5);
+}
+
+.story-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: 1;
+}
+
+.story-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--border-hover);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 40px rgba(201,168,76,0.08);
+}
+.story-card:hover::before { opacity: 1; }
+
+.story-card-img {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  order: -1;
+}
+.story-card:nth-child(2n) .story-card-img {
+  order: 0;
+}
+
+.story-card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-smooth), filter 0.7s;
+  filter: brightness(0.75) saturate(0.8);
+}
+.story-card:hover .story-card-img img {
+  transform: scale(1.06);
+  filter: brightness(0.9) saturate(1);
+}
+.story-card-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--bg-card) 100%);
+}
+
+.story-card-body {
+  padding: 32px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.story-card-number {
+  font-family: var(--font-title);
+  font-size: 3rem;
+  color: var(--gold-dim);
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 16px;
+  transition: color 0.4s;
+}
+.story-card:hover .story-card-number { color: rgba(201,168,76,0.35); }
+
+.story-card-title {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+.story-card-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-lo);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.story-card-desc {
+  font-size: 0.95rem;
+  color: var(--text-mid);
+  line-height: 1.8;
+}
+.story-card-tag {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 0.7rem;
+  color: var(--text-lo);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: border-color 0.3s, color 0.3s;
+}
+.story-card:hover .story-card-tag {
+  border-color: rgba(201,168,76,0.4);
+  color: var(--gold);
+}
+
+/* ===========================
+   QUOTE SECTION
+=========================== */
+.quote-section {
+  padding: 120px 0;
+  background: var(--bg-deep);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.quote-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%);
+}
+.quote-mark {
+  font-family: var(--font-title);
+  font-size: 8rem;
+  color: var(--gold);
+  opacity: 0.1;
+  line-height: 0.5;
+  display: block;
+  margin-bottom: -20px;
+}
+blockquote {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+blockquote p {
+  font-size: clamp(1.3rem, 2.8vw, 1.9rem);
+  color: var(--text-hi);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  line-height: 1.7;
+  font-style: italic;
+  margin-bottom: 24px;
+}
+blockquote cite {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* ===========================
+   CHARACTERS SECTION
+=========================== */
+.characters {
+  padding: 140px 0;
+  background: var(--bg-deep);
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.char-card {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease-smooth);
+}
+.char-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(201,168,76,0.06);
+  transform: translateY(-6px);
+}
+.char-card.char-main {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, var(--bg-card) 60%);
+  border-color: rgba(201,168,76,0.25);
+}
+.char-icon {
+  flex-shrink: 0;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--bg-section);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-lo);
+}
+.char-icon-gold {
+  border-color: rgba(201,168,76,0.4);
+  color: var(--gold);
+  background: rgba(201,168,76,0.06);
+  box-shadow: 0 0 20px rgba(201,168,76,0.12);
+}
+.char-icon-dim {
+  color: var(--text-lo);
+}
+.char-main .char-icon {
+  width: 80px; height: 80px;
+  font-size: 2rem;
+  border-color: rgba(201,168,76,0.4);
+  color: var(--gold);
+  background: rgba(201,168,76,0.06);
+  box-shadow: 0 0 30px rgba(201,168,76,0.15);
+}
+.char-name {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  color: var(--text-hi);
+  margin-bottom: 4px;
+  letter-spacing: 0.05em;
+}
+.char-name-en {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  color: var(--gold);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-left: 8px;
+}
+.char-role {
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.char-desc {
+  font-size: 0.95rem;
+  color: var(--text-mid);
+  line-height: 1.8;
+}
+
+/* ===========================
+   FEATURES SECTION
+=========================== */
+.features {
+  padding: 140px 0;
+  background: var(--bg-section);
+}
+
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.feat-item {
+  padding: 40px 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+}
+.feat-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.feat-item:hover {
+  border-color: rgba(201,168,76,0.3);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(201,168,76,0.06);
+  transform: translateY(-6px);
+}
+.feat-item:hover::before { opacity: 1; }
+
+.feat-icon {
+  width: 56px; height: 56px;
+  border-radius: var(--radius-lg);
+  background: rgba(201,168,76,0.07);
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.feat-item:hover .feat-icon {
+  background: rgba(201,168,76,0.12);
+  box-shadow: 0 0 20px rgba(201,168,76,0.15);
+}
+.feat-item h4 {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  color: var(--text-hi);
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+}
+.feat-item p {
+  font-size: 0.9rem;
+  color: var(--text-lo);
+  line-height: 1.8;
+}
+
+/* ===========================
+   RESPONSIVE additions
+=========================== */
+@media (max-width: 900px) {
+  .char-grid { grid-template-columns: 1fr; }
+  .char-card.char-main { grid-column: auto; }
+  .feat-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .feat-grid { grid-template-columns: 1fr; }
+  .char-card { flex-direction: column; }
+}
+
+/* ===========================
+   FOOTER
+=========================== */
+footer {
+  padding: 80px 0 48px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer-logo {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-size: 2.8rem;
+  letter-spacing: 0.35em;
+  padding-right: 0.35em;
+  background: linear-gradient(135deg, #E8C97A 0%, #C9A84C 50%, #F0D68A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(201,168,76,0.5));
+  margin-bottom: 16px;
+}
+.footer-tagline {
+  font-size: 1rem;
+  color: var(--text-mid);
+  margin-bottom: 16px;
+  letter-spacing: 0.05em;
+}
+.footer-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 32px;
+}
+.footer-nav {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+.footer-nav a {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  transition: color 0.3s;
+}
+.footer-nav a:hover { color: var(--gold); }
+
+.footer-copy {
+  font-size: 0.78rem;
+  color: rgba(240,237,228,0.25);
+  letter-spacing: 0.1em;
+}
+
+/* ===========================
+   ANIMATIONS
+=========================== */
+@keyframes fade-up {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  to { opacity: 1; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s var(--ease-smooth), transform 0.9s var(--ease-smooth);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ===========================
+   MOBILE NAV
+=========================== */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; right: 0;
+    width: min(320px, 100vw);
+    height: 100vh;
+    background: rgba(3,3,10,0.97);
+    backdrop-filter: blur(20px);
+    padding: 100px 48px 48px;
+    gap: 36px;
+    border-left: 1px solid var(--border);
+  }
+  .nav-links.open a {
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+  }
+  .nav-toggle { display: flex; }
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+@media (max-width: 1100px) {
+  .gallery-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+  .gallery-item:first-child { grid-row: auto; }
+}
+
+@media (max-width: 900px) {
+  .container { padding: 0 24px; }
+  .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  .about-visual { order: -1; }
+  .about-badge { bottom: 16px; right: 16px; width: 80px; height: 80px; }
+  .story-cards { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; grid-template-rows: auto; gap: 12px; }
+  .gallery-item { aspect-ratio: 16/9; height: auto; }
+}
+
+@media (max-width: 600px) {
+  .nav-inner { padding: 0 20px; }
+  .hero-title { font-size: clamp(4rem, 22vw, 6rem); }
+  .section-title { font-size: 2rem; }
+  .hero-actions { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-ghost { width: 100%; max-width: 280px; justify-content: center; }
+  .about-stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-text">
+        <span class="nav-logo-main">LAYLA</span>
+        <span class="nav-logo-sub">Anti-War · 2026</span>
+      </div>
+      <div class="nav-logo-line"></div>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#about" data-zh="关于游戏" data-en="About" data-ar="حول اللعبة">关于游戏</a></li>
+      <li><a href="#gallery" data-zh="世界观" data-en="World" data-ar="العالم">世界观</a></li>
+      <li><a href="#story" data-zh="叙事板块" data-en="Story" data-ar="القصة">叙事板块</a></li>
+      <li><a href="#characters" data-zh="核心人物" data-en="Characters" data-ar="الشخصيات">核心人物</a></li>
+      <li><a href="#trailer" class="nav-cta" data-zh="观看预告" data-en="Trailer" data-ar="المقطع الدعائي">观看预告</a></li>
+    </ul>
+    <div class="lang-switcher" id="langSwitcher">
+      <button class="lang-btn active" data-lang="zh" title="中文">中</button>
+      <button class="lang-btn" data-lang="en" title="English">EN</button>
+      <button class="lang-btn" data-lang="ar" title="العربية">عربي</button>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="菜单" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="666.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content" id="parallax-title">
+    <div class="hero-eyebrow" data-zh="超现实叙事反战游戏 · 2026" data-en="Surreal · Anti-War · 2026" data-ar="لعبة سردية سريالية مناهضة للحرب · 2026">超现实叙事反战游戏 · 2026</div>
+    <h1 class="hero-title">LAYLA</h1>
+    <div class="hero-title-ornament">
+      <div class="hero-title-ornament-diamond"></div>
+    </div>
+    <p class="hero-tagline" data-zh="为了莱拉，为了世界没有战争" data-en="For Layla, For a World Without War" data-ar="من أجل ليلى ، من أجل عالم بلا حروب">为了莱拉，为了世界没有战争</p>
+    <p class="hero-tagline-ar" data-zh="من أجل ليلى، من أجل عالم بلا حروب" data-en="For Layla, For a World Without War" data-ar="من أجل ليلى، من أجل عالم بلا حروب">من أجل ليلى، من أجل عالم بلا حروب</p>
+    
+    <div class="hero-actions">
+      <a href="#trailer" class="btn-primary" data-zh="观看宣传片" data-en="Watch Trailer" data-ar="شاهد المقطع الدعائي">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21" fill="currentColor" stroke="none"/></svg>
+        <span class="btn-text">观看宣传片</span>
+      </a>
+      <a href="#about" class="btn-primary btn-secondary" data-zh="开始探索" data-en="Start Explore" data-ar="ابدأ الاستكشاف">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg>
+        <span class="btn-text">开始探索</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span data-zh="向下滚动" data-en="Scroll Down" data-ar="قم بالتمرير لأسفل">向下滚动</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <!-- Audio Control -->
+  <div class="hero-audio-control">
+    <button class="hero-audio-btn" id="audioToggle" title="切换背景音">🔇</button>
+    <div class="hero-audio-label" data-zh="环境音" data-en="Ambient" data-ar="محيط">环境音</div>
+  </div>
+  <audio id="heroAudio" loop>
+    <source src="ambient-war.mp3" type="audio/mpeg">
+  </audio>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" data-zh="关于游戏" data-en="About the Game" data-ar="حول اللعبة">About the Game</span>
+      <h2 class="section-title" data-zh="关于 <em>LAYLA</em>" data-en="About <em>LAYLA</em>" data-ar="حول <em>ليلى</em>">关于 <em>LAYLA</em></h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal reveal-delay-2">
+        <h3>失去，执念，与和解</h3>
+        <p>《LAYLA》以中东战争为背景。你扮演医生阿里，在战火中救死扶伤，在幻境中追寻失散女儿莱拉的记忆，最终走向和解。</p>
+        <p>莱拉从不出现，却贯穿始终。她是阿里的灵魂支柱，也是战争中所有失去孩子的父母的镜像。</p>
+        <button class="layla-diary-trigger" onclick="openDiary()"><span>📖 翻开莱拉的日记本</span></button>
+        <div class="about-stats">
+          <div class="stat-item">
+            <span class="stat-num">3</span>
+            <span class="stat-label">叙事板块</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">0</span>
+            <span class="stat-label">战斗系统</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">∞</span>
+            <span class="stat-label">情感共鸣</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal reveal-delay-3">
+        <div class="about-img-wrap">
+          <img src="img1.png" alt="LAYLA 游戏截图">
+          <div class="about-img-frame"></div>
+        </div>
+        <div class="about-badge">
+          <svg viewBox="0 0 100 100">
+            <path id="circle-text-path" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="none"/>
+            <text font-size="11.5" fill="#03030A" font-family="Inter,sans-serif" font-weight="700" letter-spacing="3">
+              <textPath href="#circle-text-path">ANTI · WAR · GAME · 2026 · </textPath>
+            </text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery" class="gallery">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Concept Art · Surreal World</span>
+      <h2 class="section-title">概念 <em>世界观</em></h2>
+      <p class="section-desc">战火之外，是废墟、幻境与纯白——三个意识层次交织，构建《LAYLA》的超现实宇宙。</p>
+    </div>
+    <div class="gallery-grid reveal reveal-delay-1">
+      <div class="gallery-item">
+        <img src="game1.png" alt="游戏截图 1">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-zh="现实 · 废墟" data-en="Reality · Ruins" data-ar="الواقع · الخراب">现实 · 废墟</span>
+        </div>
+        <div class="gallery-border"></div>
+      </div>
+      <div class="gallery-item">
+        <img src="game2.png" alt="游戏截图 2">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-zh="弥留 · 幻境" data-en="Limbo · Dreams" data-ar="الجحيم · الأحلام">弥留 · 幻境</span>
+        </div>
+        <div class="gallery-border"></div>
+      </div>
+      <div class="gallery-item">
+        <img src="game3.png" alt="游戏截图 3">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-zh="记忆 · 碎片" data-en="Memories · Fragments" data-ar="الذكريات · الأجزاء">记忆 · 碎片</span>
+        </div>
+        <div class="gallery-border"></div>
+      </div>
+      <div class="gallery-item">
+        <img src="guanyuyouxi.png" alt="游戏概念图">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-zh="死亡 · 释然" data-en="Death · Relief" data-ar="الموت · الارتياح">死亡 · 释然</span>
+        </div>
+        <div class="gallery-border"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery与Trailer过渡 涂鸦装饰 -->
+<div style="text-align: center; padding: 40px 0; background: var(--bg-section);">
+  <span class="sketch-note rotate-left" style="animation-delay: 0.5s;">↓</span>
+</div>
+
+<!-- ===== TRAILER ===== -->
+<section id="trailer" class="trailer">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" data-zh="游戏宣传片 · 2026" data-en="Game Trailer · 2026" data-ar="مقطع لعبة دعائي · 2026">Game Trailer · 2026</span>
+      <h2 class="section-title" data-zh="游戏 <em>宣传片</em>" data-en="Game <em>Trailer</em>" data-ar="اللعبة <em>الفيديو الدعائي</em>">游戏 <em>宣传片</em></h2>
+      <p class="section-desc" data-zh="走进阿里的世界，感受战火下那份不肯熄灭的温柔——为了莱拉，为了每一个无辜的孩子。" data-en="Enter Ali's world and feel the tenderness beneath the flames—for Layla, for every innocent child." data-ar="ادخل إلى عالم علي واشعر بالحنان تحت النيران - من أجل ليلى ، من أجل كل طفل بريء.">走进阿里的世界，感受战火下那份不肯熄灭的温柔——为了莱拉，为了每一个无辜的孩子。</p>
+    </div>
+    <div class="trailer-wrap reveal reveal-delay-2">
+      <div class="trailer-glow"></div>
+      <video controls>
+        <source src="xuanchuanshipin.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORY ===== -->
+<section id="story" class="story">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" data-zh="三重叙事 · 叙事弧线" data-en="Three Acts · Narrative Arc" data-ar="ثلاثة أعمال · قوس سردي">Three Acts · Narrative Arc</span>
+      <h2 class="section-title" data-zh="三重 <em>叙事板块</em>" data-en="Three <em>Narrative Acts</em>" data-ar="ثلاثة <em>أعمال سردية</em>">三重 <em>叙事板块</em></h2>
+      <p class="section-desc" data-zh="现实、弥留、死亡——阿里穿越三个相互交织的意识层次，走向最终的和解。" data-en="Reality, Limbo, Death—Ali traverses three interwoven layers of consciousness toward ultimate reconciliation." data-ar="الواقع والعمود الفقري والموت - يعبر علي ثلاث طبقات متشابكة من الوعي نحو المصالحة النهائية.">现实、弥留、死亡——阿里穿越三个相互交织的意识层次，走向最终的和解。</p>
+    </div>
+    <div class="story-cards">
+      <div class="story-card reveal reveal-delay-1">
+        <div class="story-card-img">
+          <img src="img2.png" alt="现实废墟">
+          <div class="story-card-img-overlay"></div>
+        </div>
+        <div class="story-card-body">
+          <div class="story-card-number">01</div>
+          <h3 class="story-card-title">现实 · 废墟</h3>
+          <p class="story-card-subtitle">Reality</p>
+          <p class="story-card-desc">战区医院，药品告急。阿里与护士阿米拉在绝境中拼命救人，为小难民萨拉手术。</p>
+          <span class="story-card-tag">坚守与崩塌</span>
+        </div>
+      </div>
+
+      <div class="story-card reveal reveal-delay-2">
+        <div class="story-card-img">
+          <img src="img3.png" alt="弥留幻境">
+          <div class="story-card-img-overlay"></div>
+        </div>
+        <div class="story-card-body">
+          <div class="story-card-number">02</div>
+          <h3 class="story-card-title">弥留 · 幻境</h3>
+          <p class="story-card-subtitle">Limbo</p>
+          <p class="story-card-desc">爆炸后，阿里陷入超现实的沙漠废墟。收集莱拉的三块照片，抵御黑暗的吞噬。</p>
+          <span class="story-card-tag">执念与守望</span>
+        </div>
+      </div>
+
+      <div class="story-card reveal reveal-delay-3">
+        <div class="story-card-img">
+          <img src="game4.png" alt="死亡释然">
+          <div class="story-card-img-overlay"></div>
+        </div>
+        <div class="story-card-body">
+          <div class="story-card-number">03</div>
+          <h3 class="story-card-title">死亡 · 释然</h3>
+          <p class="story-card-subtitle">Relief</p>
+          <p class="story-card-desc">纯白空间，萨拉的手术成功了。莱拉的粉色日记本静静翻开——"我不怪爸爸，我只希望没有战争。"</p>
+          <span class="story-card-tag">释然与呐喊</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHARACTERS ===== -->
+<section id="characters" class="characters">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" data-zh="人物 · 关键角色" data-en="Characters · Key Figures" data-ar="الشخصيات · الشخصيات الرئيسية">Characters · Key Figures</span>
+      <h2 class="section-title" data-zh="核心 <em>人物</em>" data-en="Core <em>Characters</em>" data-ar="الشخصيات <em>الأساسية</em>">核心 <em>人物</em></h2>
+      <p class="section-desc" data-zh="每一个人物，都是战争代价的具体面孔。" data-en="Each character embodies a face of war's cost." data-ar="تمثل كل شخصية وجهاً من أوجه تكلفة الحرب.">每一个人物，都是战争代价的具体面孔。</p>
+    </div>
+    <div class="char-grid reveal">
+      <div class="char-card char-main">
+        <div class="char-icon">A</div>
+        <div class="char-info">
+          <h3 class="char-name">阿里 <span class="char-name-en">Ali</span></h3>
+          <p class="char-role">人道主义医生 · 35岁</p>
+          <p class="char-desc">在战争中失去女儿的父亲。他用救援的使命转化对莱拉的思念，用医生的坚守对抗绝望。</p>
+        </div>
+      </div>
+      <div class="char-card">
+        <div class="char-icon char-icon-gold">L</div>
+        <div class="char-info">
+          <h3 class="char-name">莱拉 <span class="char-name-en">Layla</span></h3>
+          <p class="char-role">主角之女 · 7岁</p>
+          <p class="char-desc">全程不出现，却贯穿始终。照片、涂鸦、日记——她在每个角落等待父亲。</p>
+        </div>
+      </div>
+      <div class="char-card">
+        <div class="char-icon char-icon-dim">S</div>
+        <div class="char-info">
+          <h3 class="char-name">萨拉 <span class="char-name-en">Sara</span></h3>
+          <p class="char-role">战区难民 · 6岁</p>
+          <p class="char-desc">坐在废墟里的女孩。她是莱拉在现实中的镜像，让阿里无法放手。</p>
+        </div>
+      </div>
+      <div class="char-card">
+        <div class="char-icon char-icon-dim">A</div>
+        <div class="char-info">
+          <h3 class="char-name">阿米拉 <span class="char-name-en">Amira</span></h3>
+          <p class="char-role">护士 · 28岁</p>
+          <p class="char-desc">战争没有摧毁她的眼神。她是医院的最后坚守者，也是阿里最后的同伴。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" data-zh="游戏设计 · 核心哲学" data-en="Gameplay · Design Philosophy" data-ar="أسلوب اللعب · فلسفة التصميم">游戏设计 · 核心哲学</span>
+      <h2 class="section-title" data-zh="游戏 <em>核心体验</em>" data-en="Game <em>Core Experience</em>" data-ar="تجربة اللعبة <em>الأساسية</em>">游戏 <em>核心体验</em></h2>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat-item">
+        <div class="feat-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h4 data-zh="纯叙事体验" data-en="Pure Narrative" data-ar="تجربة سردية خالصة">纯叙事体验</h4>
+        <p data-zh="没有战斗系统。只有对话、探索与情感共鸣。" data-en="No combat system. Only dialogue, exploration and emotional resonance." data-ar="لا توجد نظام قتال. فقط الحوار والاستكشاف والتجاوب العاطفي.">没有战斗系统。只有对话、探索与情感共鸣。</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h4 data-zh="三层叙事" data-en="Three-Layer Narrative" data-ar="السرد ثلاثي الطبقات">三层叙事</h4>
+        <p data-zh="现实、弥留、死亡——三个板块相互呼应。" data-en="Reality, Limbo, Death — three acts intertwine." data-ar="الواقع والعمود الفقري والموت - ثلاثة فصول متشابكة.">现实、弥留、死亡——三个板块相互呼应。</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h4 data-zh="莱拉的暗线" data-en="Layla's Thread" data-ar="خيط ليلى">莱拉的暗线</h4>
+        <p data-zh="照片、涂鸦、日记……藏在每个角落。" data-en="Photos, drawings, diary... hidden in every corner." data-ar="الصور والرسومات والمذكرات... مختبئة في كل زاوية.">照片、涂鸦、日记……藏在每个角落。</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h4 data-zh="打破第四面墙" data-en="Breaking the Fourth Wall" data-ar="كسر الجدار الرابع">打破第四面墙</h4>
+        <p data-zh="结局，阿里转身直视你。沉默的眼神说出一切。" data-en="At the end, Ali turns to face you. His silent gaze speaks volumes." data-ar="في النهاية ، يستدير علي ليواجهك. نظره الصامت يتحدث عن الكثير.">结局，阿里转身直视你。沉默的眼神说出一切。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIARY MODAL ===== -->
+<div class="diary-modal" id="diaryModal">
+  <div class="diary-modal-content">
+    <button class="diary-modal-close" onclick="closeDiary()">&times;</button>
+    <h3 class="diary-title" data-zh="莱拉的日记" data-en="Layla's Diary" data-ar="يوميات ليلى">莱拉的日记</h3>
+    <p class="diary-entry" data-zh="亲爱的爸爸，<br><br>我在做梦吗？还是这场战争永远不会结束？<br><br>我想给你一个拥抱。<br>我想在公园里奔跑。<br>我想听你讲故事。<br><br>我不怪你。<br>但我希望，世界上没有战争。<br><br>等你回来。" data-en="Dear Dad,<br><br>Am I dreaming? Will this war ever end?<br><br>I want to hug you.<br>I want to run in the park.<br>I want to hear your stories.<br><br>I don't blame you.<br>But I wish, there were no wars in the world.<br><br>Waiting for you." data-ar="أبي العزيز،<br><br>هل أنا أحلم؟ هل ستنتهي هذه الحرب يوماً ما؟<br><br>أريد أن أحتضنك.<br>أريد أن أركض في الحديقة.<br>أريد أن أسمعك تحكي القصص.<br><br>أنا لا ألومك.<br>لكن أتمنى ألا تكون هناك حروب في العالم.<br><br>أنتظرك.">亲爱的爸爸，<br><br>我在做梦吗？还是这场战争永远不会结束？<br><br>我想给你一个拥抱。<br>我想在公园里奔跑。<br>我想听你讲故事。<br><br>我不怪你。<br>但我希望，世界上没有战争。<br><br>等你回来。</p>
+    <p class="diary-signature" data-zh="永远爱你<br>— 莱拉" data-en="Love Always<br>— Layla" data-ar="حب دائم<br>— ليلى">永远爱你<br>— 莱拉</p>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <p class="footer-logo">LAYLA</p>
+    <p class="footer-tagline" data-zh="愿世界没有战争，愿每个孩子都能拥有完整的童年 · بدون حرب" data-en="May the world know peace, may every child have a whole childhood · Without War" data-ar="قد يعرف العالم السلام ، قد يكون لكل طفل طفولة كاملة · بدون حرب">愿世界没有战争，愿每个孩子都能拥有完整的童年 · بدون حرب</p>
+    <div class="footer-divider"></div>
+    <nav class="footer-nav">
+      <a href="#about" data-zh="关于游戏" data-en="About" data-ar="حول">关于游戏</a>
+      <a href="#gallery" data-zh="世界观" data-en="World" data-ar="العالم">世界观</a>
+      <a href="#trailer" data-zh="宣传片" data-en="Trailer" data-ar="المقطع">宣传片</a>
+      <a href="#story" data-zh="叙事" data-en="Story" data-ar="قصة">叙事</a>
+      <a href="#characters" data-zh="人物" data-en="Characters" data-ar="شخصيات">人物</a>
+    </nav>
+    <p class="footer-copy">© 2026 LAYLA · All Rights Reserved · For Peace</p>
+  </div>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+
+/* ---------- Diary Modal Control ---------- */
+function openDiary() {
+  document.getElementById('diaryModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDiary() {
+  document.getElementById('diaryModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('diaryModal').addEventListener('click', (e) => {
+  if (e.target.id === 'diaryModal') {
+    closeDiary();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('diaryModal').classList.contains('open')) {
+    closeDiary();
+  }
+});
+
+/* ---------- Audio Control ---------- */
+const audioToggle = document.getElementById('audioToggle');
+const heroAudio = document.getElementById('heroAudio');
+let audioPlaying = false;
+
+// 等待5秒后自动低音量播放
+setTimeout(() => {
+  heroAudio.volume = 0.15;
+  heroAudio.play().catch(() => {
+    // 如果自动播放失败（浏览器策略），等待用户交互
+  });
+  audioPlaying = true;
+  updateAudioButton();
+}, 5000);
+
+audioToggle.addEventListener('click', () => {
+  if (audioPlaying) {
+    heroAudio.pause();
+    audioPlaying = false;
+  } else {
+    heroAudio.volume = 0.25;
+    heroAudio.play();
+    audioPlaying = true;
+  }
+  updateAudioButton();
+});
+
+function updateAudioButton() {
+  if (audioPlaying) {
+    audioToggle.textContent = '🔊';
+    audioToggle.classList.add('active');
+  } else {
+    audioToggle.textContent = '🔇';
+    audioToggle.classList.remove('active');
+  }
+}
+
+
+
+/* ---------- Nav Scroll Effect ---------- */
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+}, { passive: true });
+
+/* ---------- Mobile Nav ---------- */
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    toggle.setAttribute('aria-expanded', false);
+    document.body.style.overflow = '';
+  });
+});
+
+/* ---------- Scroll Reveal ---------- */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('revealed');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ---------- Parallax Hero ---------- */
+const parallaxTitle = document.getElementById('parallax-title');
+let ticking = false;
+window.addEventListener('mousemove', (e) => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const x = (e.clientX - window.innerWidth / 2) / 60;
+      const y = (e.clientY - window.innerHeight / 2) / 60;
+      parallaxTitle.style.transform = `translate(${x}px, ${y}px)`;
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+
+/* ---------- Particles ---------- */
+(function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  class Particle {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : H + 10;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = -(Math.random() * 0.4 + 0.1);
+      this.r  = Math.random() * 1.5 + 0.3;
+      this.alpha = Math.random() * 0.6 + 0.1;
+      this.life  = 0;
+      this.maxLife = Math.random() * 300 + 200;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life++;
+      if (this.life > this.maxLife || this.y < -10) this.reset(false);
+    }
+    draw() {
+      const progress = this.life / this.maxLife;
+      const a = this.alpha * Math.sin(progress * Math.PI);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(196,163,115,${a})`;
+      ctx.fill();
+    }
+  }
+
+  particles = Array.from({ length: 80 }, () => new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ---------- Language Switcher ---------- */
+const langBtns = document.querySelectorAll('.lang-btn');
+let currentLang = 'zh';
+
+function switchLanguage(lang) {
+  currentLang = lang;
+  
+  // 更新按钮状态
+  langBtns.forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-lang="${lang}"]`).classList.add('active');
+  
+  // 更新所有有多语言属性的元素（包括纯文本和HTML内容）
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    const text = el.getAttribute(`data-${lang}`);
+    if (text) {
+      // 如果元素有子节点span (如按钮)，只更新第一个文本节点
+      const btnText = el.querySelector('.btn-text');
+      if (btnText) {
+        // 提取纯文本部分（移除HTML标签）
+        const tmp = document.createElement('div');
+        tmp.innerHTML = text;
+        btnText.textContent = tmp.textContent;
+      } else {
+        el.innerHTML = text;
+      }
+    }
+  });
+  
+  // 更新 HTML direction 和 lang 属性
+  if (lang === 'ar') {
+    document.documentElement.setAttribute('lang', 'ar');
+    document.documentElement.style.direction = 'rtl';
+  } else {
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.style.direction = 'ltr';
+  }
+  
+  // 保存语言偏好
+  localStorage.setItem('preferredLang', lang);
+}
+
+langBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchLanguage(btn.dataset.lang);
+  });
+});
+
+// 加载保存的语言偏好
+const savedLang = localStorage.getItem('preferredLang') || 'zh';
+switchLanguage(savedLang);
+
+/* ---------- Gallery lightbox hint (scale click) ---------- */
+document.querySelectorAll('.gallery-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const img = item.querySelector('img');
+    if (img) {
+      img.style.filter = 'brightness(1) saturate(1.2)';
+      setTimeout(() => { img.style.filter = ''; }, 800);
+    }
+  });
+});
+
+/* ---------- Page Load & Content Display ---------- */
+window.addEventListener('load', () => {
+  document.body.classList.add('loaded');
+  console.log('✅ Page loaded - LAYLA is now visible');
+});
+
+// 备用：如果加载事件延迟，在1秒后强制显示
+setTimeout(() => {
+  if (!document.body.classList.contains('loaded')) {
+    document.body.classList.add('loaded');
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
